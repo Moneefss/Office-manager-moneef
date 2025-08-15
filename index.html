@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>نظام إدارة القضايا v6.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* CSS الموجود يبقى كما هو مع التعديلات */
+:root {
+  --dark-blue: #0a1f3a;
+  --medium-blue: #1a4b7a;
+  --light-blue: #2d8cba;
+  --lightest-blue: #b1d4e0;
+  --accent-blue: #3a9ad9;
+  --white: #ffffff;
+  --gray: #f4f8fe;
+  --border: #d8e4f7;
+  --shadow: rgba(58, 154, 217, 0.2);
+  --success: #28a745;
+  --danger: #dc3545;
+  --warning: #ffc107;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--dark-blue) 0%, var(--medium-blue) 100%);
+  color: var(--dark-blue);
+  padding: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#container {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  min-height: 95vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-bottom: 24px;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  box-shadow: 0 8px 32px var(--shadow);
+  padding: 25px 20px;
+  margin: 12px auto;
+  width: 98%;
+  max-width: 100%;
+  border: 1.2px solid var(--lightest-blue);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 12px 40px var(--shadow);
+}
+
+.card h2 {
+  margin-top: 0;
+  background: linear-gradient(90deg, var(--medium-blue), var(--light-blue));
+  color: var(--white);
+  border-radius: 10px;
+  padding: 12px 0;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px var(--shadow);
+  font-size: 1.3em;
+  text-align: center;
+  letter-spacing: 1px;
+  position: relative;
+  overflow: hidden;
+}
+
+.card h2::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
+label {
+  display: block;
+  margin-top: 16px;
+  color: var(--white);
+  font-weight: bold;
+  font-size: 1em;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+input, select, textarea, button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: 1.2px solid var(--lightest-blue);
+  font-size: 1em;
+  outline: none;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+  background: var(--gray);
+  color: var(--dark-blue);
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent-blue);
+  background: #e2edfd;
+  color: var(--medium-blue);
+  box-shadow: 0 0 0 3px rgba(58, 154, 217, 0.2);
+}
+
+input[readonly], textarea[readonly] {
+  background: #f0f7ff !important;
+  color: #5a7d9a;
+  font-weight: 500;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  appearance: textfield;
+}
+
+button {
+  background: linear-gradient(90deg, var(--medium-blue), var(--light-blue));
+  color: var(--white);
+  font-weight: bold;
+  border: none;
+  margin-top: 20px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px var(--shadow);
+  font-size: 1em;
+  padding: 14px;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+button:hover {
+  background: linear-gradient(90deg, var(--light-blue), var(--accent-blue));
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px var(--shadow);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+.menu-btn {
+  width: 100%;
+  margin: 12px 0;
+  padding: 16px;
+  background: linear-gradient(90deg, var(--medium-blue), var(--light-blue));
+  color: var(--white);
+  border: none;
+  border-radius: 12px;
+  font-size: 1.1em;
+  font-weight: bold;
+  box-shadow: 0 4px 12px var(--shadow);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid var(--lightest-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.menu-btn i {
+  font-size: 1.2em;
+}
+
+.menu-btn:hover {
+  background: linear-gradient(90deg, var(--light-blue), var(--accent-blue));
+  transform: translateY(-3px);
+}
+
+.note {
+  color: var(--lightest-blue);
+  font-size: 0.95em;
+  margin: 15px 0 0 0;
+  text-align: center;
+  opacity: 0.9;
+  line-height: 1.6;
+}
+
+.settings-list {
+  margin: 0 0 16px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-btn {
+  background: linear-gradient(90deg, var(--dark-blue), var(--light-blue));
+  color: var(--white);
+  font-size: 1.05em;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+}
+
+.settings-btn i {
+  font-size: 1.1em;
+}
+
+.settings-btn:hover {
+  background: linear-gradient(90deg, var(--light-blue), var(--accent-blue));
+  transform: translateY(-2px);
+}
+
+.alert {
+  background: #e8f0fa;
+  color: var(--dark-blue);
+  border: 1.7px solid var(--light-blue);
+  padding: 12px 0;
+  margin: 0 0 15px 0;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 1em;
+  font-weight: 600;
+  box-shadow: 0 4px 12px var(--shadow);
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 15px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px var(--shadow);
+  min-width: 100%;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: linear-gradient(120deg, #f9fbfe 60%, #e8f2fc 140%);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  min-width: 600px;
+}
+
+th, td {
+  border: 1.2px solid var(--light-blue);
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 0.98em;
+}
+
+th {
+  background: linear-gradient(90deg, var(--light-blue), #e5f1fd 75%);
+  color: var(--dark-blue);
+  font-weight: bold;
+  font-size: 1.05em;
+}
+
+tr.selected, tr:hover {
+  background: rgba(194, 224, 255, 0.5);
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--light-blue);
+  margin-top: 0;
+}
+
+::-webkit-input-placeholder { color: #7ab7e6; }
+::-moz-placeholder { color: #7ab7e6; }
+:-ms-input-placeholder { color: #7ab7e6; }
+::placeholder { color: #7ab7e6; }
+
+a.future-link {
+  color: var(--lightest-blue);
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: bold;
+  display: inline-block;
+  margin: 15px 0 0 0;
+  font-size: 1.05em;
+  transition: all 0.3s ease;
+  padding: 8px 15px;
+  border-radius: 8px;
+  background: rgba(26, 75, 122, 0.3);
+}
+
+a.future-link:hover {
+  color: var(--white);
+  background: rgba(26, 75, 122, 0.5);
+  text-decoration: underline;
+}
+
+.settings-section {
+  margin-top: 15px;
+}
+
+.excel-btn {
+  background: linear-gradient(90deg, #1d7fbb, #6be4ff);
+  color: #fff;
+  border-radius: 10px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  font-size: 1.05em;
+  font-weight: bold;
+  transition: all 0.3s ease;
+  border: none;
+  box-shadow: 0 4px 12px rgba(45, 140, 186, 0.3);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.excel-btn i {
+  margin-left: 8px;
+  font-size: 1.2em;
+}
+
+.excel-btn:hover {
+  background: linear-gradient(90deg, #6be4ff, #1d7fbb);
+  transform: translateY(-2px);
+}
+
+.sys-info-row {
+  background: #1a3457;
+  color: #fff;
+  border-radius: 10px;
+  margin-top: 10px;
+  padding: 10px 15px;
+  font-weight: bold;
+  font-size: 0.97em;
+  letter-spacing: .5px;
+  text-align: left;
+  direction: ltr;
+  user-select: text;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.sys-info-row span {
+  margin-left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#activityHistoryList {
+  margin-top: 10px;
+  background: #0c223b;
+  border-radius: 10px;
+  padding: 12px;
+  color: #fff;
+  font-size: 0.95em;
+  max-height: 160px;
+  overflow-y: auto;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+}
+
+#activityHistoryList li {
+  padding: 6px 0;
+  border-bottom: 1px dashed #b1d4e0;
+  font-family: Tahoma, Arial;
+  list-style-type: none;
+}
+
+#activityHistoryList li:last-child {
+  border-bottom: none;
+}
+
+.disabled {
+  pointer-events: none;
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.btn-group button {
+  flex: 1;
+  margin-top: 0;
+  min-width: 120px;
+}
+
+/* =========== تحسينات التجاوب =========== */
+
+/* تخطيط الشبكي للنماذج */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 15px;
+}
+
+/* تحسينات القائمة الرئيسية */
+.menu-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+/* تحسينات الجداول للشاشات الصغيرة */
+.table-scrollable {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.table-scrollable table {
+  min-width: 600px;
+}
+
+/* تحسينات للأزرار في الجداول */
+table button {
+  padding: 8px 12px;
+  font-size: 0.9em;
+  margin: 5px;
+  min-width: 80px;
+}
+
+/* تحسينات شريط التنقل */
+.nav-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  margin-bottom: 15px;
+}
+
+/* تحسينات عامة للشاشات الصغيرة */
+@media (max-width: 768px) {
+  body {
+    padding: 8px;
+  }
+  
+  .card {
+    padding: 15px;
+    margin: 8px auto;
+  }
+  
+  .card h2 {
+    font-size: 1.2em;
+    padding: 10px 0;
+  }
+  
+  .menu-btn, .settings-btn {
+    font-size: 0.95em;
+    padding: 12px 0;
+  }
+  
+  .excel-btn {
+    padding: 10px;
+    font-size: 0.95em;
+  }
+  
+  th, td {
+    padding: 8px 4px;
+    font-size: 0.9em;
+  }
+  
+  .btn-group {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .btn-group button {
+    width: 100%;
+  }
+  
+  .sys-info-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .menu-list {
+    grid-template-columns: 1fr;
+  }
+  
+  input, select, textarea, button {
+    padding: 10px;
+    font-size: 0.95em;
+  }
+  
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* تحسينات للهواتف الصغيرة جداً (أقل من 480px) */
+@media (max-width: 480px) {
+  body {
+    padding: 5px;
+  }
+  
+  .card {
+    padding: 12px;
+    margin: 5px auto;
+    border-radius: 12px;
+  }
+  
+  .card h2 {
+    font-size: 1.1em;
+    padding: 8px 0;
+  }
+  
+  .menu-btn, .settings-btn {
+    font-size: 0.9em;
+    padding: 10px 0;
+  }
+  
+  .excel-btn {
+    padding: 8px;
+    font-size: 0.9em;
+  }
+  
+  button {
+    padding: 10px;
+    font-size: 0.9em;
+  }
+  
+  input, select, textarea {
+    padding: 8px;
+    font-size: 0.9em;
+  }
+  
+  th, td {
+    padding: 6px 3px;
+    font-size: 0.85em;
+  }
+  
+  .sys-info-row {
+    font-size: 0.9em;
+    padding: 8px 10px;
+  }
+  
+  .table-wrap {
+    border-radius: 8px;
+  }
+  
+  table button {
+    padding: 6px 8px;
+    font-size: 0.8em;
+    min-width: 70px;
+  }
+  
+  .note {
+    font-size: 0.9em;
+  }
+}
+
+/* تحسينات للشاشات الكبيرة (أكبر من 1200px) */
+@media (min-width: 1200px) {
+  #container {
+    max-width: 1200px;
+  }
+  
+  .card {
+    padding: 30px;
+  }
+  
+  .menu-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .card h2 {
+    font-size: 1.4em;
+  }
+  
+  .menu-btn, .settings-btn {
+    font-size: 1.15em;
+  }
+}
+
+/* تحسينات للشاشات المتوسطة (أكبر من 768px) */
+@media (min-width: 768px) {
+  .menu-list {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+  
+  .form-grid {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+}
+
+/* تحسينات للجداول */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive table {
+  min-width: 600px;
+}
+
+/* تحسينات التمرير العمودي */
+.scrollable-content {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.scrollable-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollable-content::-webkit-scrollbar-thumb {
+  background-color: var(--light-blue);
+  border-radius: 3px;
+}
+
+/* تحسينات الظلال للشاشات الصغيرة */
+@media (max-width: 768px) {
+  .card {
+    box-shadow: 0 4px 16px var(--shadow);
+  }
+  
+  .card:hover {
+    box-shadow: 0 6px 20px var(--shadow);
+  }
+  
+  button {
+    box-shadow: 0 3px 8px var(--shadow);
+  }
+}
+
+/* تحسينات التباين */
+input, select, textarea {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+button, .menu-btn, .settings-btn, .excel-btn {
+  color: white !important;
+}
+
+/* تحسينات شريط التقدم */
+.progress-container {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  margin-top: 10px;
+  overflow: hidden;
+  display: none;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-blue), var(--light-blue));
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.db-status {
+  position: fixed;
+  bottom: 10px;
+  right: 10px;
+  background: var(--success);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 0.8em;
+  z-index: 1000;
+  display: none;
+}
+
+.db-status.error {
+  background: var(--danger);
+}
+
+/* Animations */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  animation: slideIn 0.5s ease;
+}
+
+/* نافذة اختيار خيار الاستعادة */
+.restore-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease;
+}
+
+.restore-content {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+}
+
+.restore-title {
+  color: var(--dark-blue);
+  margin-bottom: 25px;
+  font-size: 1.4em;
+  font-weight: bold;
+}
+
+.restore-option {
+  background: var(--lightest-blue);
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid var(--light-blue);
+}
+
+.restore-option:hover {
+  background: var(--light-blue);
+  transform: translateY(-3px);
+}
+
+.restore-option h3 {
+  color: var(--dark-blue);
+  margin-bottom: 10px;
+  font-size: 1.2em;
+}
+
+.restore-option p {
+  color: var(--medium-blue);
+  font-size: 0.95em;
+}
+
+.restore-option.update {
+  background: rgba(40, 167, 69, 0.15);
+  border-color: var(--success);
+}
+
+.restore-option.replace {
+  background: rgba(220, 53, 69, 0.15);
+  border-color: var(--danger);
+}
+
+.restore-option.cancel {
+  background: rgba(170, 170, 170, 0.15);
+  border-color: #aaa;
+}
+
+.restore-btn-group {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.restore-btn {
+  padding: 12px 25px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.restore-btn.update {
+  background: var(--success);
+  color: white;
+}
+
+.restore-btn.replace {
+  background: var(--danger);
+  color: white;
+}
+
+.restore-btn.cancel {
+  background: #aaa;
+  color: white;
+}
+
+.restore-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* تحسينات لعناصر النسخ الاحتياطي */
+.backup-info {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 15px;
+}
+
+.backup-info p {
+  margin-bottom: 10px;
+  color: var(--lightest-blue);
+}
+
+.backup-info strong {
+  color: var(--white);
+}
+
+.file-list {
+  background: rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 10px;
+  font-size: 0.9em;
+  color: var(--lightest-blue);
+}
+
+.file-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.file-list li {
+  padding: 5px;
+  border-bottom: 1px dashed rgba(255,255,255,0.2);
+}
+
+.file-list li:last-child {
+  border-bottom: none;
+}
+
+.update-history {
+    margin-top: 20px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.update-history h3 {
+    color: var(--white);
+    font-size: 1.2em;
+    margin-bottom: 10px;
+    border-bottom: 2px solid var(--lightest-blue);
+    padding-bottom: 5px;
+}
+
+.update-entry {
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.update-entry p {
+    color: var(--lightest-blue);
+    margin: 5px 0;
+}
+
+.update-entry strong {
+    color: var(--white);
+}
+
+.update-entry .timestamp {
+    font-size: 0.8em;
+    color: var(--light-blue);
+    margin-top: 5px;
+}
+</style>
+</head>
+<body>
+<div id="container">
+  <div id="alert" class="alert" style="display:none"></div>
+  <div id="dbStatus" class="db-status"></div>
+  
+  <div id="restoreModal" class="restore-modal" style="display:none">
+    <div class="restore-content">
+      <h2 class="restore-title">اختر طريقة استعادة البيانات</h2>
+      
+      <div class="restore-option update">
+        <h3>تحديث السابق</h3>
+        <p>سيتم دمج البيانات المستعادة مع البيانات الحالية، مع الحفاظ على جميع البيانات السابقة</p>
+      </div>
+      
+      <div class="restore-option replace">
+        <h3>استبدال السابق</h3>
+        <p>سيتم حذف جميع البيانات الحالية واستبدالها بالبيانات المستعادة</p>
+      </div>
+      
+      <div class="restore-option cancel">
+        <h3>إلغاء الاستعادة</h3>
+        <p>إلغاء عملية الاستعادة والعودة إلى النظام</p>
+      </div>
+      
+      <div class="restore-btn-group">
+        <button class="restore-btn update" onclick="confirmRestore('update')">تحديث</button>
+        <button class="restore-btn replace" onclick="confirmRestore('replace')">استبدال</button>
+        <button class="restore-btn cancel" onclick="cancelRestore()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+  
+  <div id="login-view" class="card">
+    <h2>تسجيل الدخول</h2>
+    <form id="loginForm">
+      <label>اسم المستخدم</label>
+      <input type="text" id="login-username" required autocomplete="username" placeholder="أدخل اسم المستخدم">
+      <label>كلمة المرور</label>
+      <input type="password" id="login-password" required autocomplete="current-password" placeholder="أدخل كلمة المرور">
+      <button type="submit">دخول</button>
+    </form>
+    <div class="note">للتواصل 775607037</div>
+  </div>
+  
+  <div id="main-view" class="card" style="display:none">
+    <h2>مكتب المحامي إبراهيم الجبهة</h2>
+    <div class="menu-list">
+      <button class="menu-btn" onclick="goto('add-case')" id="menu-add-case"><i class="fas fa-file-circle-plus"></i>إدخال تفاصيل ملف القضية</button>
+      <button class="menu-btn" onclick="goto('search-case')" id="menu-search-case"><i class="fas fa-search"></i>بحث عن القضية</button>
+      <button class="menu-btn" onclick="goto('excel-preview')" id="menu-excel-preview"><i class="fas fa-file-excel"></i>ملف Excel</button>
+      <button class="menu-btn" onclick="goto('future-sync')" id="menu-sync"><i class="fas fa-cloud"></i>المزامنة والإعدادات</button>
+      <button class="menu-btn" onclick="goto('settings')" id="menu-settings"><i class="fas fa-cog"></i>الإعدادات</button>
+      <button id="menu-activity" class="menu-btn" style="display:none;" onclick="goto('activity-page')"><i class="fas fa-history"></i>سجل الدخول والتعديلات</button>
+      <button class="menu-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i>تسجيل الخروج</button>
+    </div>
+    <div class="note" id="user-welcome"></div>
+  </div>
+  
+  <div id="add-case-view" class="card" style="display:none">
+    <h2>إدخال تفاصيل القضية</h2>
+    <div id="sysInfoRow" class="sys-info-row" style="display:none"></div>
+    <button type="button" class="excel-btn" onclick="goto('excel-preview')"><i class="fas fa-file-excel"></i>ملف Excel</button>
+    <form id="addCaseForm" autocomplete="off">
+      <div id="addCaseFields" class="form-grid"></div>
+      
+      <label>تم الإدخال بواسطة</label>
+      <input type="text" name="entered_by" readonly>
+      
+      <label>تاريخ الإدخال</label>
+      <input type="text" name="entry_date" readonly>
+      
+      <div class="btn-group">
+        <button type="submit">حفظ</button>
+        <button type="button" onclick="goto('main')">عودة</button>
+      </div>
+    </form>
+  </div>
+  
+  <div id="search-case-view" class="card" style="display:none">
+    <h2>بحث عن القضايا</h2>
+    <button type="button" class="excel-btn" onclick="exportToExcel('search')"><i class="fas fa-file-excel"></i>تصدير نتائج البحث إلى Excel</button>
+    <form id="searchCaseForm">
+      <div id="searchCaseFields" class="form-grid"></div>
+      <div class="btn-group">
+        <button type="submit">بحث</button>
+        <button type="button" onclick="goto('main')">عودة</button>
+      </div>
+    </form>
+    <div class="table-wrap">
+      <table id="searchResultsTable" style="display:none;">
+        <thead><tr id="searchResultsHeader"></tr></thead>
+        <tbody id="searchResultsBody"></tbody>
+      </table>
+    </div>
+  </div>
+  
+  <div id="excel-preview-view" class="card" style="display:none">
+    <h2>ملف Excel للقضايا</h2>
+    <div id="excelPreviewContent" class="scrollable-content"></div>
+    <button type="button" class="excel-btn" onclick="downloadExcel()"><i class="fas fa-file-download"></i>تصدير Excel</button>
+    <button type="button" class="settings-btn" onclick="goto('add-case')"><i class="fas fa-arrow-right"></i>عودة</button>
+  </div>
+  
+  <div id="preview-case-view" class="card" style="display:none">
+    <h2>معاينة القضية</h2>
+    <div id="previewCaseContent" class="scrollable-content"></div>
+    
+    <div id="caseUpdateFormSection">
+      <h3>إضافة ملاحظات وملفات جديدة</h3>
+      <form id="updateCaseForm">
+        <label for="new_notes">ملاحظات جديدة</label>
+        <textarea id="new_notes" name="new_notes" placeholder="أضف ملاحظات جديدة للقضية"></textarea>
+        
+        <label for="new_files">إضافة ملفات جديدة</label>
+        <input type="file" id="new_files" name="new_files" multiple>
+        
+        <div class="btn-group">
+          <button type="submit" id="updateCaseBtn">تحديث القضية</button>
+        </div>
+      </form>
+    </div>
+    
+    <div class="update-history" style="display:none;" id="updateHistorySection">
+        <h3>سجل التحديثات والإضافات</h3>
+        <div id="updateHistoryList"></div>
+    </div>
+    
+    <button type="button" onclick="goto('search-case')" class="settings-btn" style="margin-top:20px"><i class="fas fa-arrow-right"></i>عودة</button>
+  </div>
+  
+  <div id="deleted-cases-view" class="card" style="display:none">
+    <h2>سلة المحذوفات</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>رقم القضية</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="deletedCasesBody"></tbody>
+      </table>
+    </div>
+    <button style="margin-top:20px" onclick="goto('main')">عودة</button>
+  </div>
+  
+  <div id="activity-page-view" class="card" style="display:none">
+    <h2>سجل الدخول والتعديلات</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>المستخدم</th>
+            <th>العملية</th>
+            <th>التاريخ</th>
+          </tr>
+        </thead>
+        <tbody id="activityTableBody"></tbody>
+      </table>
+    </div>
+    <div class="btn-group">
+      <button type="button" class="settings-btn" onclick="goto('main')"><i class="fas fa-arrow-right"></i>عودة</button>
+      <button type="button" class="settings-btn" onclick="clearActivityLog()" style="background:var(--danger);"><i class="fas fa-trash"></i>مسح السجل</button>
+    </div>
+  </div>
+  
+  <div id="admin-users-view" class="card" style="display:none">
+    <h2>إدارة المستخدمين</h2>
+    <form id="userForm">
+      <div class="form-grid">
+        <div>
+          <label>اسم المستخدم</label>
+          <input type="text" id="username" required placeholder="أدخل اسم مستخدم جديد">
+        </div>
+        <div>
+          <label>كلمة المرور</label>
+          <input type="password" id="password" required placeholder="أدخل كلمة مرور جديدة">
+        </div>
+        <div>
+          <label>صلاحية المستخدم</label>
+          <select id="role" required>
+            <option value="admin">مدير نظام (كامل الصلاحيات)</option>
+            <option value="lawyer">محامي (صلاحيات محدودة)</option>
+          </select>
+        </div>
+      </div>
+      <small style="color:var(--lightest-blue);margin-top:10px;display:block;">
+        <b>مدير نظام:</b> يملك جميع الصلاحيات.<br>
+        <b>محامي:</b> فقط إدخال وتعديل القضايا والبحث عنها.
+      </small>
+      <div class="btn-group">
+        <button type="submit" id="addUserBtn">إضافة مستخدم</button>
+        <button type="button" id="updateUserBtn" style="display:none;">تحديث</button>
+        <button type="button" id="cancelUserEditBtn" style="display:none;background:#aaa;">إلغاء</button>
+      </div>
+    </form>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم المستخدم</th>
+            <th>كلمة المرور</th>
+            <th>الصلاحية</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody"></tbody>
+      </table>
+    </div>
+    <button style="margin-top:20px" onclick="goto('settings')">عودة</button>
+  </div>
+  
+  <div id="admin-fields-view" class="card" style="display:none">
+    <h2>إدارة حقول القضية</h2>
+    <form id="fieldForm">
+      <div class="form-grid">
+        <div>
+          <label>اسم الحقل</label>
+          <input type="text" id="fieldLabel" required placeholder="أدخل اسم الحقل">
+        </div>
+        <div>
+          <label>نوع الحقل</label>
+          <select id="fieldType" required>
+            <option value="">اختر النوع</option>
+            <option value="text">نص قصير</option>
+            <option value="textarea">نص طويل</option>
+            <option value="number">رقم</option>
+            <option value="date">تاريخ</option>
+            <option value="select">قائمة منسدلة</option>
+            <option value="file">ملف</option>
+            <option value="tel">رقم هاتف</option>
+            <option value="readonly">قراءة فقط</option>
+          </select>
+        </div>
+        <div id="optionsRow" style="display:none;">
+          <label>خيارات القائمة المنسدلة (افصل بينها بعلامة |)</label>
+          <input type="text" id="fieldOptions" placeholder="مثال: مدني|جنائي|أحوال شخصية|تنفيذ|أخرى">
+          <div class="note">مثال: لعمل قائمة مثل <b>نوع القضية</b> اكتب: مدني|جنائي|أحوال شخصية|تنفيذ|أخرى</div>
+        </div>
+      </div>
+      <label><input type="checkbox" id="fieldRequired"> إلزامي</label>
+      <div class="btn-group">
+        <button type="submit" id="addFieldBtn">إضافة حقل</button>
+        <button type="button" id="updateFieldBtn" style="display:none;">تحديث</button>
+        <button type="button" id="cancelFieldEditBtn" style="display:none;background:#aaa;">إلغاء</button>
+      </div>
+    </form>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم الحقل</th>
+            <th>النوع</th>
+            <th>إلزامي</th>
+            <th>خيارات</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="fieldsTableBody"></tbody>
+      </table>
+    </div>
+    <button style="margin-top:20px" onclick="goto('settings')">عودة</button>
+  </div>
+  
+  <div id="settings-view" class="card" style="display:none">
+    <h2>الإعدادات</h2>
+    <div class="settings-section">
+      <div class="settings-list">
+        <button class="settings-btn" onclick="goto('admin-users')"><i class="fas fa-users"></i>إدارة المستخدمين</button>
+        <button class="settings-btn" onclick="goto('admin-fields')"><i class="fas fa-table-cells"></i>إدارة الحقول</button>
+        <button class="settings-btn" onclick="goto('deleted-cases')"><i class="fas fa-trash"></i>سلة المحذوفات</button>
+        <a class="future-link" href="#" onclick="goto('future-sync');return false;"><i class="fas fa-cloud"></i>الميزات المستقبلية</a>
+      </div>
+      <button class="settings-btn" style="background: var(--lightest-blue); color: var(--dark-blue);" onclick="goto('main')"><i class="fas fa-arrow-right"></i>عودة</button>
+    </div>
+  </div>
+  
+  <div id="future-sync-view" class="card" style="display:none">
+    <h2>المزامنة والإعدادات المستقبلية</h2>
+    <div class="note" style="font-size:1.05em;text-align:right;">
+      <b>المزايا المستقبلية:</b><br>
+      <ul style="text-align:right;direction:rtl;margin-top:10px;padding-right:15px;">
+        <li>المزامنة التلقائية مع Google Drive عند توفر الإنترنت</li>
+        <li>حفظ القضايا وملفاتها في الجهاز ومزامنتها مع نسخة على Google Drive</li>
+        <li>إدارة صلاحيات المستخدمين وربطهم بمزامنة البيانات</li>
+        <li>عرض وإدارة النسخ الاحتياطية واستعادتها</li>
+        <li>ربط تنبيهات الجلسات بالتقويم</li>
+      </ul>
+      <button class="settings-btn" style="margin-top:15px" onclick="openGoogleDrive()"><i class="fab fa-google-drive"></i>مزامنة مع Google Drive</button>
+      <button class="settings-btn" style="margin-top:10px" onclick="backupAllData()"><i class="fas fa-download"></i>حفظ نسخة من البيانات على الجهاز</button>
+      <button type="button" class="settings-btn" style="margin-top:10px" onclick="restoreBackup()"><i class="fas fa-upload"></i>استعادة البيانات من نسخة</button>
+      <button type="button" class="settings-btn" style="margin-top:10px" onclick="exportToExcel('cases')"><i class="fas fa-file-excel"></i>تصدير جميع القضايا إلى Excel</button>
+      <div class="progress-container">
+        <div class="progress-bar" id="backupProgress"></div>
+      </div>
+      <div class="note" style="color:var(--lightest-blue);margin-top:15px;"> يمكنك دمج API Google Drive لاحقًا لمزامنة فعلية (راسل المطور لمزيد من البرمجة). </div>
+    </div>
+    <button style="margin-top:15px" class="settings-btn" onclick="goto('main')"><i class="fas fa-arrow-right"></i>عودة</button>
+  </div>
+</div>
+<script>
+/* ========== IndexedDB Database ========== */
+const DB = {
+  db: null,
+  name: "CaseManagementDB",
+  version: 3, // تم تغيير رقم الإصدار لتمكين الترقية
+  open: async function() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(this.name, this.version);
+      
+      request.onupgradeneeded = (event) => {
+        const db = event.target.result;
+        // Create object stores if they don't exist
+        if (!db.objectStoreNames.contains('users')) {
+          const usersStore = db.createObjectStore('users', { keyPath: 'id', autoIncrement: true });
+          // Add initial admin user
+          usersStore.add({ username: "admin", password: "admin771590500", role: "admin" });
+        }
+        if (!db.objectStoreNames.contains('case_fields')) {
+          db.createObjectStore('case_fields', { keyPath: 'id', autoIncrement: true });
+        }
+        if (!db.objectStoreNames.contains('cases')) {
+          const casesStore = db.createObjectStore('cases', { keyPath: 'id', autoIncrement: true });
+          // إضافة مؤشرات للبحث السريع
+          casesStore.createIndex('case_number', 'case_number', { unique: false });
+          casesStore.createIndex('client_name', 'client_name', { unique: false });
+          casesStore.createIndex('case_type', 'case_type', { unique: false });
+          casesStore.createIndex('entry_date', 'entry_date', { unique: false });
+        }
+        if (!db.objectStoreNames.contains('deleted_cases')) {
+          db.createObjectStore('deleted_cases', { keyPath: 'id', autoIncrement: true });
+        }
+        if (!db.objectStoreNames.contains('activities')) {
+          db.createObjectStore('activities', { keyPath: 'id', autoIncrement: true });
+        }
+      };
+      
+      request.onsuccess = (event) => {
+        this.db = event.target.result;
+        showDBStatus("تم الاتصال بقاعدة البيانات بنجاح", "success");
+        resolve();
+      };
+      
+      request.onerror = (event) => {
+        showDBStatus("خطأ في الاتصال بقاعدة البيانات", "error");
+        reject(event.target.error);
+      };
+    });
+  },
+  
+  // Get all records from a store
+  getAll: async function(storeName) {
+    return new Promise((resolve, reject) => {
+      const transaction = this.db.transaction([storeName], 'readonly');
+      const store = transaction.objectStore(storeName);
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = (e) => reject(e);
+    });
+  },
+  
+  // Add a record to a store
+  add: async function(storeName, record) {
+    return new Promise((resolve, reject) => {
+      const transaction = this.db.transaction([storeName], 'readwrite');
+      const store = transaction.objectStore(storeName);
+      const request = store.add(record);
+      request.onsuccess = (e) => resolve(e.target.result);
+      request.onerror = (e) => reject(e);
+    });
+  },
+  
+  // Update a record in a store
+  update: async function(storeName, record) {
+    return new Promise((resolve, reject) => {
+      const transaction = this.db.transaction([storeName], 'readwrite');
+      const store = transaction.objectStore(storeName);
+      const request = store.put(record);
+      request.onsuccess = () => resolve();
+      request.onerror = (e) => reject(e);
+    });
+  },
+  
+  // Delete a record from a store
+  delete: async function(storeName, id) {
+    return new Promise((resolve, reject) => {
+      const transaction = this.db.transaction([storeName], 'readwrite');
+      const store = transaction.objectStore(storeName);
+      const request = store.delete(id);
+      request.onsuccess = () => resolve();
+      request.onerror = (e) => reject(e);
+    });
+  },
+  
+  // Clear all records in a store
+  clearStore: async function(storeName) {
+    return new Promise((resolve, reject) => {
+      const transaction = this.db.transaction([storeName], 'readwrite');
+      const store = transaction.objectStore(storeName);
+      const request = store.clear();
+      request.onsuccess = () => resolve();
+      request.onerror = (e) => reject(e);
+    });
+  }
+};
+
+// Show database connection status
+function showDBStatus(message, type) {
+  const statusEl = document.getElementById('dbStatus');
+  statusEl.textContent = message;
+  statusEl.className = 'db-status ' + (type === 'error' ? 'error' : '');
+  statusEl.style.display = 'block';
+  setTimeout(() => {
+    statusEl.style.display = 'none';
+  }, 3000);
+}
+
+/* ========== Storage and State ========== */
+function setCurrentUser(u, r) {
+  localStorage.setItem('currentUser', u);
+  localStorage.setItem('currentRole', r);
+}
+
+function getCurrentUser() {
+  return localStorage.getItem('currentUser') || null;
+}
+
+function getCurrentRole() {
+  return localStorage.getItem('currentRole') || null;
+}
+
+function clearCurrentUser() {
+  localStorage.removeItem('currentUser');
+  localStorage.removeItem('currentRole');
+}
+
+function saveLastView(view) {
+  localStorage.setItem('lastView', view);
+}
+
+function getLastView() {
+  return localStorage.getItem('lastView') || 'login';
+}
+
+function showAlert(txt, timeout = 2000) {
+  let alertDiv = document.getElementById("alert");
+  alertDiv.innerText = txt;
+  alertDiv.style.display = "block";
+  alertDiv.style.animation = "fadeIn 0.5s ease";
+  if (timeout > 0) setTimeout(() => {
+    alertDiv.style.display = "none"
+  }, timeout);
+}
+
+function openGoogleDrive() {
+  window.open("https://drive.google.com/drive/my-drive", "_blank");
+}
+
+// إظهار شريط التقدم
+function showProgressBar() {
+  const container = document.querySelector('.progress-container');
+  container.style.display = 'block';
+}
+
+// إخفاء شريط التقدم
+function hideProgressBar() {
+  const container = document.querySelector('.progress-container');
+  container.style.display = 'none';
+}
+
+// تحديث شريط التقدم
+function updateProgressBar(percent) {
+  const progressBar = document.getElementById('backupProgress');
+  progressBar.style.width = percent + '%';
+}
+
+// Global variables
+let users = [];
+let fields = [];
+let cases = [];
+let deletedCases = [];
+let sysActivities = [];
+let userEditIndex = -1,
+  fieldEditIndex = -1;
+let lastSearchResults = [];
+let previewCaseObj = null;
+let restoreData = null; // لتخزين بيانات النسخة الاحتياطية
+
+// Initialize the application
+async function initApp() {
+  try {
+    // Open the database
+    await DB.open();
+    // Load all data from IndexedDB
+    users = await DB.getAll('users');
+    fields = await DB.getAll('case_fields');
+    cases = await DB.getAll('cases');
+    deletedCases = await DB.getAll('deleted_cases');
+    sysActivities = await DB.getAll('activities');
+    // Create admin user if not exists
+    if (users.length === 0) {
+      const adminId = await DB.add('users', {
+        username: "admin",
+        password: "admin771590500",
+        role: "admin"
+      });
+      users.push({
+        id: adminId,
+        username: "admin",
+        password: "admin771590500",
+        role: "admin"
+      });
+    }
+    // Check if XLSX object is available
+    console.log("XLSX object:", typeof XLSX);
+    // Continue with app initialization
+    let user = getCurrentUser(),
+      role = getCurrentRole();
+    if (user && role) {
+      goto(getLastView());
+    } else {
+      goto('login');
+    }
+  } catch (error) {
+    console.error('Initialization error:', error);
+    showAlert('خطأ في تهيئة التطبيق: ' + error.message, 5000);
+  }
+}
+
+// Function to get current date and time
+function getFormattedDateTime() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+}
+
+// Function to add a system activity
+async function addActivity(action, caseId = null) {
+  const user = getCurrentUser();
+  if (!user) return;
+  const activity = {
+    user: user,
+    action: action,
+    caseId: caseId,
+    timestamp: getFormattedDateTime()
+  };
+  await DB.add('activities', activity);
+  sysActivities = await DB.getAll('activities'); // Refresh the activities array
+}
+
+// Navigation between views
+function goto(view) {
+  const views = document.querySelectorAll('.card');
+  views.forEach(v => v.style.display = 'none');
+  document.getElementById(view + '-view').style.display = 'block';
+  saveLastView(view);
+  updateUIForCurrentView();
+}
+
+function updateUIForCurrentView() {
+  const view = getLastView();
+  const role = getCurrentRole();
+  const menuAddCase = document.getElementById('menu-add-case');
+  const menuSettings = document.getElementById('menu-settings');
+  const menuActivity = document.getElementById('menu-activity');
+  const userWelcome = document.getElementById('user-welcome');
+
+  // Hide all sections initially
+  if (menuAddCase) menuAddCase.classList.add('disabled');
+  if (menuSettings) menuSettings.classList.add('disabled');
+  if (menuActivity) menuActivity.style.display = 'none';
+
+  // Update visibility and permissions based on role
+  if (role) {
+    if (menuAddCase) menuAddCase.classList.remove('disabled');
+    userWelcome.innerText = `مرحباً بك، ${getCurrentUser()}`;
+    if (role === 'admin') {
+      if (menuSettings) menuSettings.classList.remove('disabled');
+      if (menuActivity) menuActivity.style.display = 'block';
+    }
+  }
+
+  // Handle view-specific updates
+  if (view === 'add-case') {
+    renderFieldsForm();
+  } else if (view === 'search-case') {
+    renderSearchFields();
+  } else if (view === 'admin-users') {
+    renderUsersTable();
+  } else if (view === 'admin-fields') {
+    renderFieldsTable();
+  } else if (view === 'deleted-cases') {
+    renderDeletedCases();
+  } else if (view === 'activity-page') {
+    renderActivityTable();
+  }
+}
+
+// Login/Logout
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = e.target['login-username'].value;
+  const password = e.target['login-password'].value;
+
+  const user = users.find(u => u.username === username && u.password === password);
+  if (user) {
+    setCurrentUser(user.username, user.role);
+    await addActivity('تسجيل دخول');
+    goto('main');
+    showAlert('تم تسجيل الدخول بنجاح!', 2000);
+  } else {
+    showAlert('اسم المستخدم أو كلمة المرور غير صحيحة', 2000);
+  }
+});
+
+function logout() {
+  addActivity('تسجيل خروج');
+  clearCurrentUser();
+  goto('login');
+  showAlert('تم تسجيل الخروج', 2000);
+}
+
+// Case Fields Management
+document.getElementById('fieldForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fieldLabel = e.target['fieldLabel'].value;
+  const fieldType = e.target['fieldType'].value;
+  const fieldOptions = e.target['fieldOptions'].value;
+  const fieldRequired = e.target['fieldRequired'].checked;
+
+  const newField = {
+    label: fieldLabel,
+    type: fieldType,
+    options: fieldOptions ? fieldOptions.split('|') : null,
+    required: fieldRequired
+  };
+
+  if (fieldEditIndex !== -1) {
+    newField.id = fields[fieldEditIndex].id;
+    await DB.update('case_fields', newField);
+    showAlert('تم تحديث الحقل بنجاح!');
+    addActivity(`تحديث حقل: ${newField.label}`);
+  } else {
+    await DB.add('case_fields', newField);
+    showAlert('تم إضافة الحقل بنجاح!');
+    addActivity(`إضافة حقل جديد: ${newField.label}`);
+  }
+  fields = await DB.getAll('case_fields'); // Refresh fields array
+  renderFieldsTable();
+  resetFieldForm();
+});
+
+document.getElementById('fieldType').addEventListener('change', (e) => {
+  const optionsRow = document.getElementById('optionsRow');
+  optionsRow.style.display = (e.target.value === 'select') ? 'block' : 'none';
+});
+
+function renderFieldsTable() {
+  const tableBody = document.getElementById('fieldsTableBody');
+  tableBody.innerHTML = '';
+  fields.forEach((field, index) => {
+    const row = tableBody.insertRow();
+    row.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${field.label}</td>
+      <td>${field.type}</td>
+      <td>${field.required ? 'نعم' : 'لا'}</td>
+      <td>${field.options ? field.options.join(', ') : '-'}</td>
+      <td>
+        <button onclick="editField(${index})">تعديل</button>
+        <button onclick="deleteField(${field.id})">حذف</button>
+      </td>
+    `;
+  });
+}
+
+function editField(index) {
+  const field = fields[index];
+  document.getElementById('fieldLabel').value = field.label;
+  document.getElementById('fieldType').value = field.type;
+  document.getElementById('fieldOptions').value = field.options ? field.options.join('|') : '';
+  document.getElementById('fieldRequired').checked = field.required;
+  document.getElementById('optionsRow').style.display = (field.type === 'select') ? 'block' : 'none';
+  document.getElementById('addFieldBtn').style.display = 'none';
+  document.getElementById('updateFieldBtn').style.display = 'inline-block';
+  document.getElementById('cancelFieldEditBtn').style.display = 'inline-block';
+  fieldEditIndex = index;
+}
+
+function resetFieldForm() {
+  document.getElementById('fieldForm').reset();
+  document.getElementById('optionsRow').style.display = 'none';
+  document.getElementById('addFieldBtn').style.display = 'inline-block';
+  document.getElementById('updateFieldBtn').style.display = 'none';
+  document.getElementById('cancelFieldEditBtn').style.display = 'none';
+  fieldEditIndex = -1;
+}
+
+document.getElementById('cancelFieldEditBtn').addEventListener('click', resetFieldForm);
+
+async function deleteField(id) {
+  if (confirm('هل أنت متأكد من حذف هذا الحقل؟')) {
+    const field = fields.find(f => f.id === id);
+    await DB.delete('case_fields', id);
+    showAlert('تم حذف الحقل بنجاح!');
+    addActivity(`حذف حقل: ${field.label}`);
+    fields = await DB.getAll('case_fields'); // Refresh fields array
+    renderFieldsTable();
+  }
+}
+
+// User Management
+document.getElementById('userForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = e.target['username'].value;
+  const password = e.target['password'].value;
+  const role = e.target['role'].value;
+
+  const newUser = {
+    username,
+    password,
+    role
+  };
+
+  if (userEditIndex !== -1) {
+    newUser.id = users[userEditIndex].id;
+    await DB.update('users', newUser);
+    showAlert('تم تحديث المستخدم بنجاح!');
+    addActivity(`تحديث مستخدم: ${newUser.username}`);
+  } else {
+    await DB.add('users', newUser);
+    showAlert('تم إضافة المستخدم بنجاح!');
+    addActivity(`إضافة مستخدم جديد: ${newUser.username}`);
+  }
+  users = await DB.getAll('users'); // Refresh users array
+  renderUsersTable();
+  resetUserForm();
+});
+
+function renderUsersTable() {
+  const tableBody = document.getElementById('usersTableBody');
+  tableBody.innerHTML = '';
+  users.forEach((user, index) => {
+    const row = tableBody.insertRow();
+    row.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${user.username}</td>
+      <td>${user.password}</td>
+      <td>${user.role === 'admin' ? 'مدير نظام' : 'محامي'}</td>
+      <td>
+        <button onclick="editUser(${index})">تعديل</button>
+        ${user.username !== 'admin' ? `<button onclick="deleteUser(${user.id})">حذف</button>` : ''}
+      </td>
+    `;
+  });
+}
+
+function editUser(index) {
+  const user = users[index];
+  document.getElementById('username').value = user.username;
+  document.getElementById('password').value = user.password;
+  document.getElementById('role').value = user.role;
+  document.getElementById('addUserBtn').style.display = 'none';
+  document.getElementById('updateUserBtn').style.display = 'inline-block';
+  document.getElementById('cancelUserEditBtn').style.display = 'inline-block';
+  userEditIndex = index;
+}
+
+function resetUserForm() {
+  document.getElementById('userForm').reset();
+  document.getElementById('addUserBtn').style.display = 'inline-block';
+  document.getElementById('updateUserBtn').style.display = 'none';
+  document.getElementById('cancelUserEditBtn').style.display = 'none';
+  userEditIndex = -1;
+}
+
+document.getElementById('cancelUserEditBtn').addEventListener('click', resetUserForm);
+
+async function deleteUser(id) {
+  if (confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
+    const user = users.find(u => u.id === id);
+    if (user.username === getCurrentUser()) {
+      showAlert('لا يمكنك حذف المستخدم الذي قمت بتسجيل الدخول به!');
+      return;
+    }
+    await DB.delete('users', id);
+    showAlert('تم حذف المستخدم بنجاح!');
+    addActivity(`حذف مستخدم: ${user.username}`);
+    users = await DB.getAll('users'); // Refresh users array
+    renderUsersTable();
+  }
+}
+
+// Case Form Generation (Add & Search)
+function renderFieldsForm() {
+  const formDiv = document.getElementById('addCaseFields');
+  formDiv.innerHTML = '';
+  const fileFields = [];
+  fields.forEach(field => {
+    let fieldHtml = '';
+    if (field.type === 'file') {
+      // Handle file fields separately to ensure they have the `multiple` attribute
+      fileFields.push(field);
+    } else {
+      fieldHtml = `
+        <div>
+          <label for="${field.label.replace(/\s/g, '')}">${field.label}</label>
+          ${generateInputHtml(field, 'add')}
+        </div>
+      `;
+      formDiv.innerHTML += fieldHtml;
+    }
+  });
+
+  // Add a dedicated section for file uploads
+  if (fileFields.length > 0) {
+    formDiv.innerHTML += `
+      <div style="grid-column: 1 / -1;">
+        <label>إرفاق ملفات</label>
+        ${fileFields.map(f => `<input type="file" name="${f.label.replace(/\s/g, '')}" multiple="${f.type === 'file' ? 'multiple' : ''}" ${f.required ? 'required' : ''}>`).join('')}
+      </div>
+    `;
+  }
+
+  // Set default values for entered_by and entry_date
+  document.querySelector('#addCaseForm input[name="entered_by"]').value = getCurrentUser();
+  document.querySelector('#addCaseForm input[name="entry_date"]').value = getFormattedDateTime();
+}
+
+function renderSearchFields() {
+  const formDiv = document.getElementById('searchCaseFields');
+  formDiv.innerHTML = '';
+  fields.forEach(field => {
+    let fieldHtml = `
+      <div>
+        <label for="search-${field.label.replace(/\s/g, '')}">${field.label}</label>
+        ${generateInputHtml(field, 'search')}
+      </div>
+    `;
+    formDiv.innerHTML += fieldHtml;
+  });
+}
+
+function generateInputHtml(field, mode) {
+  const name = field.label.replace(/\s/g, '');
+  const placeholder = `أدخل ${field.label}`;
+  const required = field.required && mode === 'add' ? 'required' : '';
+  let html = '';
+
+  switch (field.type) {
+    case 'textarea':
+      html = `<textarea name="${name}" ${required} placeholder="${placeholder}"></textarea>`;
+      break;
+    case 'select':
+      html = `<select name="${name}" ${required}><option value="">اختر</option>${field.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}</select>`;
+      break;
+    case 'file':
+      // The file input is now handled separately in `renderFieldsForm`
+      html = '';
+      break;
+    default:
+      html = `<input type="${field.type}" name="${name}" ${required} placeholder="${placeholder}">`;
+  }
+  return html;
+}
+
+// Save Case
+document.getElementById('addCaseForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  const newCase = {
+    updates: []
+  };
+
+  // Prepare initial case data
+  for (let [key, value] of formData.entries()) {
+    if (key === 'entered_by' || key === 'entry_date') {
+      newCase[key] = value;
+    } else if (e.target.querySelector(`[name="${key}"][type="file"]`)) {
+        // This part is for new file handling
+        // For initial files, they are part of the 'updates' array.
+    } else {
+        newCase[key] = value;
+    }
+  }
+
+  const fileInputs = e.target.querySelectorAll('input[type="file"][multiple]');
+  const files = [];
+  fileInputs.forEach(input => {
+    for (let i = 0; i < input.files.length; i++) {
+      files.push(input.files[i]);
+    }
+  });
+
+  // Handle files
+  const filePromises = files.map(file => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        resolve({
+          name: file.name,
+          type: file.type,
+          data: event.target.result
+        });
+      };
+      reader.onerror = (error) => reject(error);
+      reader.readAsDataURL(file);
+    });
+  });
+
+  const fileData = await Promise.all(filePromises);
+  
+  // Add initial entry to updates history
+  newCase.updates.push({
+      notes: "إدخال أولي للقضية",
+      timestamp: getFormattedDateTime(),
+      user: getCurrentUser(),
+      files: fileData
+  });
+  
+  // Save the case
+  await DB.add('cases', newCase);
+  cases = await DB.getAll('cases'); // Refresh cases array
+  showAlert('تم حفظ القضية بنجاح!', 3000);
+  addActivity(`إضافة قضية جديدة: ${newCase.case_number || 'غير محدد'}`);
+  e.target.reset();
+  renderFieldsForm();
+});
+
+// Search Cases
+document.getElementById('searchCaseForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const searchTerm = {};
+  for (let field of fields) {
+    const input = form.querySelector(`[name="search-${field.label.replace(/\s/g, '')}"]`);
+    if (input && input.value) {
+      searchTerm[field.label.replace(/\s/g, '')] = input.value.toLowerCase();
+    }
+  }
+
+  lastSearchResults = cases.filter(c => {
+    return Object.keys(searchTerm).every(key => {
+      return c[key] && c[key].toLowerCase().includes(searchTerm[key]);
+    });
+  });
+
+  if (lastSearchResults.length > 0) {
+    renderSearchResults();
+    document.getElementById('searchResultsTable').style.display = 'table';
+    showAlert(`تم العثور على ${lastSearchResults.length} نتيجة`, 2000);
+  } else {
+    document.getElementById('searchResultsTable').style.display = 'none';
+    showAlert('لا توجد نتائج مطابقة', 2000);
+  }
+});
+
+function renderSearchResults() {
+  const tableHead = document.getElementById('searchResultsHeader');
+  const tableBody = document.getElementById('searchResultsBody');
+  tableHead.innerHTML = '';
+  tableBody.innerHTML = '';
+
+  const headers = ['#', ...fields.map(f => f.label), 'الإجراءات'];
+  tableHead.innerHTML = headers.map(h => `<th>${h}</th>`).join('');
+
+  lastSearchResults.forEach((caseObj, index) => {
+    const row = tableBody.insertRow();
+    const cells = [index + 1];
+    fields.forEach(field => {
+      const key = field.label.replace(/\s/g, '');
+      const value = caseObj[key] || '';
+      cells.push(value);
+    });
+    
+    // Check if the case has a updates history and get the latest values
+    let latestNotes = "لا توجد ملاحظات إضافية";
+    if (caseObj.updates && caseObj.updates.length > 0) {
+        latestNotes = caseObj.updates[caseObj.updates.length - 1].notes || "لا توجد ملاحظات إضافية";
+    }
+
+    cells.push(`
+      <div style="max-height: 50px; overflow-y: auto;">
+        ${latestNotes}
+      </div>
+    `);
+
+    // Add buttons
+    cells.push(`
+      <button onclick="previewCase(${caseObj.id})">معاينة</button>
+      <button onclick="editCase(${caseObj.id})">تعديل</button>
+      <button onclick="deleteCase(${caseObj.id})">حذف</button>
+    `);
+    
+    row.innerHTML = cells.map(cell => `<td>${cell}</td>`).join('');
+  });
+}
+
+// Edit/Delete Cases
+async function editCase(id) {
+  const caseObj = cases.find(c => c.id === id);
+  if (caseObj) {
+    previewCaseObj = caseObj;
+    goto('add-case');
+    // Fill the form for editing
+    const form = document.getElementById('addCaseForm');
+    fields.forEach(field => {
+      const key = field.label.replace(/\s/g, '');
+      const input = form.querySelector(`[name="${key}"]`);
+      if (input) {
+        input.value = caseObj[key] || '';
+      }
+    });
+    document.querySelector('#addCaseForm input[name="entered_by"]').value = caseObj.entered_by;
+    document.querySelector('#addCaseForm input[name="entry_date"]').value = caseObj.entry_date;
+    // The form submission will handle the update
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const updatedCase = {
+        id: caseObj.id
+      };
+      for (let [key, value] of formData.entries()) {
+        updatedCase[key] = value;
+      }
+      updatedCase.entered_by = getCurrentUser();
+      updatedCase.entry_date = getFormattedDateTime();
+      await DB.update('cases', updatedCase);
+      cases = await DB.getAll('cases');
+      showAlert('تم تحديث القضية بنجاح!', 3000);
+      addActivity(`تحديث القضية رقم: ${updatedCase.case_number || updatedCase.id}`);
+      goto('search-case');
+    }, { once: true });
+  }
+}
+
+async function deleteCase(id) {
+  if (confirm('هل أنت متأكد من حذف هذه القضية؟')) {
+    const caseObj = cases.find(c => c.id === id);
+    if (caseObj) {
+      await DB.delete('cases', id);
+      await DB.add('deleted_cases', caseObj);
+      cases = await DB.getAll('cases');
+      deletedCases = await DB.getAll('deleted_cases');
+      showAlert('تم نقل القضية إلى سلة المحذوفات.', 2000);
+      addActivity(`حذف القضية رقم: ${caseObj.case_number || caseObj.id}`);
+      renderSearchResults();
+    }
+  }
+}
+
+// Preview Case
+async function previewCase(id) {
+  const caseObj = cases.find(c => c.id === id);
+  if (caseObj) {
+    previewCaseObj = caseObj; // Set global variable
+    const previewContent = document.getElementById('previewCaseContent');
+    const updateFormSection = document.getElementById('caseUpdateFormSection');
+    const updateHistorySection = document.getElementById('updateHistorySection');
+    const updateHistoryList = document.getElementById('updateHistoryList');
+    
+    previewContent.innerHTML = '';
+    updateHistoryList.innerHTML = '';
+    
+    // Display read-only case data
+    let html = `<h3>تفاصيل القضية الأساسية</h3>`;
+    html += `<div class="form-grid">`;
+    fields.forEach(field => {
+      const key = field.label.replace(/\s/g, '');
+      const value = caseObj[key] || '';
+      html += `
+        <div>
+          <label>${field.label}</label>
+          ${field.type === 'textarea' ? `<textarea readonly>${value}</textarea>` : `<input type="text" value="${value}" readonly>`}
+        </div>
+      `;
+    });
+    html += `</div>`;
+    previewContent.innerHTML = html;
+    
+    // Show update form
+    if (getCurrentRole() === 'admin' || getCurrentRole() === 'lawyer') {
+      updateFormSection.style.display = 'block';
+    } else {
+      updateFormSection.style.display = 'none';
+    }
+    
+    // Display update history
+    if (caseObj.updates && caseObj.updates.length > 0) {
+        updateHistorySection.style.display = 'block';
+        caseObj.updates.forEach(update => {
+            let updateHtml = `
+                <div class="update-entry">
+                    <p><strong>المستخدم:</strong> ${update.user}</p>
+                    <p><strong>التاريخ والوقت:</strong> ${update.timestamp}</p>
+            `;
+            // Add notes if they exist
+            if(update.notes && update.notes.trim() !== "") {
+              updateHtml += `<p><strong>الملاحظات:</strong></p><p class="note-text">${update.notes}</p>`;
+            }
+            
+            // Add files if they exist
+            if(update.files && update.files.length > 0) {
+                updateHtml += `<p><strong>الملفات المرفقة:</strong></p><div class="file-list"><ul>`;
+                update.files.forEach(file => {
+                    updateHtml += `<li><a href="${file.data}" download="${file.name}">${file.name}</a></li>`;
+                });
+                updateHtml += `</ul></div>`;
+            }
+            
+            updateHtml += `</div>`;
+            updateHistoryList.innerHTML += updateHtml;
+        });
+    } else {
+        updateHistorySection.style.display = 'none';
+    }
+
+    goto('preview-case');
+  }
+}
+
+// Handle updating a case from the preview view
+document.getElementById('updateCaseForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const newNotes = document.getElementById('new_notes').value;
+    const fileInput = document.getElementById('new_files');
+    const files = fileInput.files;
+
+    if (!newNotes && files.length === 0) {
+        showAlert('يجب إضافة ملاحظات أو ملفات لتحديث القضية.');
+        return;
+    }
+
+    // Process files
+    const filePromises = Array.from(files).map(file => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                resolve({
+                    name: file.name,
+                    type: file.type,
+                    data: event.target.result
+                });
+            };
+            reader.onerror = (error) => reject(error);
+            reader.readAsDataURL(file);
+        });
+    });
+
+    const fileData = await Promise.all(filePromises);
+    
+    // Create new update entry
+    const newUpdate = {
+        notes: newNotes,
+        timestamp: getFormattedDateTime(),
+        user: getCurrentUser(),
+        files: fileData
+    };
+    
+    // Update the case in memory and then in the database
+    if (!previewCaseObj.updates) {
+        previewCaseObj.updates = [];
+    }
+    previewCaseObj.updates.push(newUpdate);
+
+    await DB.update('cases', previewCaseObj);
+    cases = await DB.getAll('cases'); // Refresh the global cases array
+    
+    showAlert('تم تحديث القضية بنجاح!', 3000);
+    addActivity(`تحديث سجل القضية رقم: ${previewCaseObj.case_number || previewCaseObj.id}`);
+
+    // Re-render the preview page to show the new update
+    previewCase(previewCaseObj.id);
+});
+
+// Deleted Cases
+function renderDeletedCases() {
+  const tableBody = document.getElementById('deletedCasesBody');
+  tableBody.innerHTML = '';
+  deletedCases.forEach(caseObj => {
+    const row = tableBody.insertRow();
+    row.innerHTML = `
+      <td>${caseObj.id}</td>
+      <td>${caseObj.case_number || 'N/A'}</td>
+      <td>
+        <button onclick="restoreCase(${caseObj.id})">استعادة</button>
+        <button onclick="permanentlyDeleteCase(${caseObj.id})">حذف نهائي</button>
+      </td>
+    `;
+  });
+}
+
+async function restoreCase(id) {
+  const caseObj = deletedCases.find(c => c.id === id);
+  if (caseObj) {
+    await DB.delete('deleted_cases', id);
+    await DB.add('cases', caseObj);
+    cases = await DB.getAll('cases');
+    deletedCases = await DB.getAll('deleted_cases');
+    showAlert('تم استعادة القضية بنجاح!', 2000);
+    addActivity(`استعادة القضية رقم: ${caseObj.case_number || caseObj.id}`);
+    renderDeletedCases();
+  }
+}
+
+async function permanentlyDeleteCase(id) {
+  if (confirm('هل أنت متأكد من الحذف النهائي؟ لا يمكن التراجع عن هذا الإجراء.')) {
+    const caseObj = deletedCases.find(c => c.id === id);
+    if (caseObj) {
+      await DB.delete('deleted_cases', id);
+      deletedCases = await DB.getAll('deleted_cases');
+      showAlert('تم حذف القضية نهائياً!', 2000);
+      addActivity(`حذف نهائي للقضية رقم: ${caseObj.case_number || caseObj.id}`);
+      renderDeletedCases();
+    }
+  }
+}
+
+// Excel Export
+async function downloadExcel() {
+  const allCases = await DB.getAll('cases');
+  if (allCases.length === 0) {
+    showAlert('لا توجد بيانات لتصديرها.', 2000);
+    return;
+  }
+  exportDataToExcel(allCases, fields, 'جميع القضايا');
+  addActivity('تصدير جميع القضايا إلى Excel');
+}
+
+async function exportToExcel(type) {
+  let dataToExport = [];
+  let fileName = '';
+  if (type === 'search') {
+    dataToExport = lastSearchResults;
+    fileName = 'نتائج البحث';
+  } else if (type === 'cases') {
+    dataToExport = await DB.getAll('cases');
+    fileName = 'جميع القضايا';
+  } else {
+    return;
+  }
+  
+  if (dataToExport.length === 0) {
+    showAlert('لا توجد بيانات لتصديرها.', 2000);
+    return;
+  }
+
+  // Combine case data and updates for export
+  const exportData = dataToExport.map(caseObj => {
+      const row = {};
+      fields.forEach(field => {
+          const key = field.label.replace(/\s/g, '');
+          row[field.label] = caseObj[key] || '';
+      });
+
+      // Add updates history to the exported data
+      if (caseObj.updates && caseObj.updates.length > 0) {
+          const updatesText = caseObj.updates.map(update => {
+              let updateString = `ملاحظات: ${update.notes || 'لا توجد'}\n`;
+              updateString += `التاريخ: ${update.timestamp}\n`;
+              if (update.files && update.files.length > 0) {
+                  updateString += `الملفات: ${update.files.map(f => f.name).join(', ')}\n`;
+              }
+              return updateString;
+          }).join('\n\n');
+          row['سجل التحديثات'] = updatesText;
+      } else {
+          row['سجل التحديثات'] = 'لا توجد تحديثات';
+      }
+      return row;
+  });
+
+  const ws = XLSX.utils.json_to_sheet(exportData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "القضايا");
+  
+  // Create a blob and URL to trigger download, which is more reliable on all devices
+  const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  const blob = new Blob([wbout], { type: 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${fileName}.xlsx`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  
+  showAlert('تم التصدير بنجاح!', 2000);
+  addActivity(`تصدير ${fileName} إلى Excel`);
+}
+
+// Activity Log
+function renderActivityTable() {
+  const tableBody = document.getElementById('activityTableBody');
+  tableBody.innerHTML = '';
+  sysActivities.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+  sysActivities.forEach(activity => {
+    const row = tableBody.insertRow();
+    row.innerHTML = `
+      <td>${activity.user}</td>
+      <td>${activity.action}</td>
+      <td>${activity.timestamp}</td>
+    `;
+  });
+}
+
+async function clearActivityLog() {
+  if (confirm('هل أنت متأكد من مسح سجل الأنشطة بالكامل؟')) {
+    await DB.clearStore('activities');
+    sysActivities = [];
+    showAlert('تم مسح السجل بنجاح!');
+    renderActivityTable();
+  }
+}
+
+// Backup and Restore
+async function backupAllData() {
+  showProgressBar();
+  updateProgressBar(10);
+  const allData = {
+    users: await DB.getAll('users'),
+    case_fields: await DB.getAll('case_fields'),
+    cases: await DB.getAll('cases'),
+    deleted_cases: await DB.getAll('deleted_cases'),
+    activities: await DB.getAll('activities')
+  };
+  updateProgressBar(50);
+  const jsonData = JSON.stringify(allData, null, 2);
+  updateProgressBar(80);
+  const blob = new Blob([jsonData], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `backup_v6_${new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '_')}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  updateProgressBar(100);
+  hideProgressBar();
+  showAlert('تم حفظ نسخة احتياطية بنجاح!', 3000);
+  addActivity('أخذ نسخة احتياطية من البيانات');
+}
+
+function restoreBackup() {
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'application/json';
+  fileInput.onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const jsonContent = event.target.result;
+        restoreData = JSON.parse(jsonContent);
+        document.getElementById('restoreModal').style.display = 'flex';
+      } catch (error) {
+        showAlert('خطأ في قراءة الملف: ' + error.message, 5000);
+      }
+    };
+    reader.readAsText(file);
+  };
+  fileInput.click();
+}
+
+function confirmRestore(mode) {
+  if (!restoreData) return;
+  document.getElementById('restoreModal').style.display = 'none';
+  if (mode === 'update') {
+    processRestore(restoreData, true); // Merge data
+  } else if (mode === 'replace') {
+    processRestore(restoreData, false); // Replace data
+  }
+}
+
+function cancelRestore() {
+  document.getElementById('restoreModal').style.display = 'none';
+  restoreData = null;
+  showAlert('تم إلغاء عملية الاستعادة.', 2000);
+}
+
+async function processRestore(data, merge) {
+  showProgressBar();
+  const stores = ['users', 'case_fields', 'cases', 'deleted_cases', 'activities'];
+  let currentProgress = 0;
+  const progressStep = 100 / (stores.length * 2);
+
+  for (const storeName of stores) {
+    if (data[storeName]) {
+      if (!merge) {
+        await DB.clearStore(storeName);
+        currentProgress += progressStep;
+        updateProgressBar(currentProgress);
+      }
+      for (const record of data[storeName]) {
+        if (merge) {
+          const existingRecords = await DB.getAll(storeName);
+          const existingRecord = existingRecords.find(r => r.id === record.id);
+          if (existingRecord) {
+            await DB.update(storeName, record);
+          } else {
+            // Need to remove old IDs to avoid conflicts with auto-increment
+            const { id, ...newRecord } = record;
+            await DB.add(storeName, newRecord);
+          }
+        } else {
+          // Clear and add
+          const { id, ...newRecord } = record;
+          await DB.add(storeName, newRecord);
+        }
+      }
+      currentProgress += progressStep;
+      updateProgressBar(currentProgress);
+    }
+  }
+
+  // Reload all data
+  users = await DB.getAll('users');
+  fields = await DB.getAll('case_fields');
+  cases = await DB.getAll('cases');
+  deletedCases = await DB.getAll('deleted_cases');
+  sysActivities = await DB.getAll('activities');
+
+  hideProgressBar();
+  showAlert('تم استعادة البيانات بنجاح!', 3000);
+  addActivity(`استعادة البيانات من نسخة احتياطية (وضع: ${merge ? 'دمج' : 'استبدال'})`);
+  goto('main');
+}
+
+// Event listeners for file export buttons
+document.querySelector('#excel-preview-view .excel-btn').addEventListener('click', downloadExcel);
+
+document.querySelector('#search-case-view .excel-btn').addEventListener('click', () => {
+  exportToExcel('search');
+});
+
+document.querySelector('#future-sync-view .settings-btn[onclick="exportToExcel(\'cases\')"]').addEventListener('click', () => {
+  exportToExcel('cases');
+});
+
+// Call initApp when the DOM is ready
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
